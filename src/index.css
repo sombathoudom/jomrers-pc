@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --radius-lg: 0.8rem;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #101311;
+  --foreground: #f2f4ee;
+  --card: #191d19;
+  --primary: #c5f66a;
+  --primary-foreground: #202905;
+  --muted: #252b24;
+  --muted-foreground: #a7afa4;
+  --destructive: #ffa8a8;
+  --border: #363f34;
+  --ring: #a8db49;
+}
+
+@layer base {
+  body {
+    @apply min-w-0 bg-background text-foreground antialiased;
+    font-family: system-ui, sans-serif;
+  }
+}
+
+.invoice-paper {
+  color-scheme: light;
+  color: #181c16;
+  background: #fff;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .invoice-paper {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    max-width: none;
+  }
+
+  .invoice-paper tr {
+    break-inside: avoid;
+  }
+}
