@@ -59,11 +59,11 @@ If the setup screen shows a **Deploy command** field, use the existing Workers p
 | Setting | Value |
 | --- | --- |
 | Project name | `jomrers-pc` (matches `wrangler.worker.jsonc`) |
-| Build command | `yarn build` |
+| Build command | Leave blank; Wrangler runs the build |
 | Deploy command | `yarn wrangler deploy --config wrangler.worker.jsonc` |
 | Root directory | Repository root |
 
-Workers reads `dist` from the config file. The deploy command also bundles the API under `functions/`. Leave preview builds off unless you configure a separate Neon branch and its secrets for testing.
+The deploy command builds the frontend into `dist` and bundles the API under `functions/`. Leave preview builds off unless you configure a separate Neon branch and its secrets for testing.
 
 Add `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and `OWNER_USER_ID` to the Worker's **runtime Variables and Secrets**, outside the Builds settings. Store the database URL and cookie secret as encrypted secrets. Add the exact deployed origin (for example, `https://jomrers-pc.<your-subdomain>.workers.dev`) in **Neon → Auth → Configuration → Domains**.
 
