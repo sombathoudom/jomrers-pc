@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless"
 import type { SaleInput } from "../shared/sale-input"
+import type { SaleDateRange } from "../shared/sales-period"
 import { PAGE_SIZE, type DashboardData, type InvoiceDetails, type SaleDetails, type SaleSummary, type SalesPage } from "../shared/sales"
 
 type SaleRow = Omit<InvoiceDetails, "specifications"> & SaleDetails["purchase"] & {
@@ -25,8 +26,7 @@ export function salesRepository(databaseUrl: string, ownerId: string) {
     return { sales, nextCursor: rows.length > PAGE_SIZE ? sales.at(-1)!.invoiceNumber : null }
   }
 
-  async function dashboard(month: string): Promise<DashboardData> {
-    const firstDay = `${month}-01`
+  async function dashboard({ from, through }: SaleDateRange): Promise<DashboardData> {
     const [page, totals] = await Promise.all([
       list(null),
       sql`
@@ -34,8 +34,7 @@ export function salesRepository(databaseUrl: string, ownerId: string) {
                COALESCE(SUM(price - parts_cost - labor_cost - fees), 0)::text AS profit,
                COUNT(*)::text AS count
         FROM sales
-        WHERE owner_id = ${ownerId} AND sold_on >= ${firstDay}::date
-          AND sold_on < ${firstDay}::date + interval '1 month'
+        WHERE owner_id = ${ownerId} AND sold_on BETWEEN ${from}::date AND ${through}::date
       `,
     ])
     const { revenue, profit, count } = totals[0]

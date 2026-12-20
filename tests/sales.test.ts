@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { saleInputSchema } from "../shared/sale-input.ts"
+import { parseSalesPeriod, salesDateRange, salesPeriodParams } from "../shared/sales-period.ts"
 import { calculateProfit, formatInvoiceNumber, parseMoney } from "../shared/sales.ts"
 
 test("handles exact USD cents and rejects extra decimal places", () => {
@@ -46,4 +47,18 @@ test("requires a known category, a purchase date on or before the sale, and a no
   assert.equal(saleInputSchema.safeParse({ ...sale, purchasedOn: "2026-12-21" }).success, false)
   assert.equal(saleInputSchema.safeParse({ ...sale, otherCost: 500 }).success, false)
   assert.equal(saleInputSchema.safeParse({ ...sale, category: "Laptop", otherCost: 500, otherCostNote: "Delivery" }).success, true)
+})
+
+test("reporting months include the first and last day, including leap day", () => {
+  assert.deepEqual(salesDateRange({ mode: "month", month: "2028-02" }), { from: "2028-02-01", through: "2028-02-29" })
+  assert.deepEqual(salesDateRange({ mode: "month", month: "2026-12" }), { from: "2026-12-01", through: "2026-12-31" })
+})
+
+test("a date filter accepts one day and rejects mixed, invalid, and reversed filters", () => {
+  const day = { mode: "range", from: "2026-12-20", through: "2026-12-20" } as const
+  assert.deepEqual(parseSalesPeriod(salesPeriodParams(day)), day)
+  assert.equal(parseSalesPeriod(new URLSearchParams("from=2026-12-21&through=2026-12-20")), null)
+  assert.equal(parseSalesPeriod(new URLSearchParams("from=2026-02-29&through=2026-03-01")), null)
+  assert.equal(parseSalesPeriod(new URLSearchParams("month=2026-12&from=2026-12-20")), null)
+  assert.equal(parseSalesPeriod(new URLSearchParams("month=2026-13")), null)
 })

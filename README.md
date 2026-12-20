@@ -1,6 +1,6 @@
 # Jomrers PC
 
-A private, single-owner sales and invoice app. Record sales for PCs, laptops, monitors, and other items, track gross profit, and print to PDF or download a PNG with the Jomrers PC logo. Amounts use USD. The dashboard totals use the sale date and the current month on your device.
+A private, single-owner sales and invoice app. Record sales for PCs, laptops, monitors, and other items, track gross profit, and print to PDF or download a PNG with the Jomrers PC logo. Amounts use USD. The dashboard defaults to the current month and can total sales by month or by an inclusive sale-date range.
 
 React, Vite, Tailwind CSS, and shadcn/ui run the frontend. Cloudflare Pages Functions handle authentication and sales requests; Neon provides Postgres and managed Better Auth. Both services have free plans.
 
