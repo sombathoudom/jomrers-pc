@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "jomrers-pc",
+  "main": ".wrangler/worker/index.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": {
+    "command": "yarn wrangler pages functions build --outdir .wrangler/worker --compatibility-date 2026-12-17 --compatibility-flag nodejs_compat"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "neon": {
+        "type": "remote",
+        "url": "https://mcp.neon.tech/mcp?projectId=long-rain-92076638&secrets=none&category=branches&category=schema&category=querying&category=neon_auth"
+      }
+    }
+  }
+}

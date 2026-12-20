@@ -52,8 +52,25 @@ Open `http://localhost:8788`. For frontend hot reload, leave `yarn preview` runn
 
 ## 3. Deploy
 
-1. Push the project to your GitHub repository, then connect it to a **Cloudflare Pages** project using Git integration.
-2. Use the repository root, build command `yarn build`, and output directory `dist`. Use build system v3 and set `YARN_VERSION` to `4.19.0`; Pages reads the Node version from `.nvmrc`.
+### Cloudflare Workers
+
+If the setup screen shows a **Deploy command** field, use the existing Workers project:
+
+| Setting | Value |
+| --- | --- |
+| Project name | `jomrers-pc` (matches `wrangler.worker.jsonc`) |
+| Build command | `yarn build` |
+| Deploy command | `yarn wrangler deploy --config wrangler.worker.jsonc` |
+| Root directory | Repository root |
+
+Workers reads `dist` from the config file. The deploy command also bundles the API under `functions/`. Leave preview builds off unless you configure a separate Neon branch and its secrets for testing.
+
+Add `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and `OWNER_USER_ID` to the Worker's **runtime Variables and Secrets**, outside the Builds settings. Store the database URL and cookie secret as encrypted secrets. Add the exact deployed origin (for example, `https://jomrers-pc.<your-subdomain>.workers.dev`) in **Neon → Auth → Configuration → Domains**.
+
+### Cloudflare Pages
+
+1. Push the project to GitHub. In **Workers & Pages → Create application**, choose **Continue to Pages** (or **Get started** under Pages), then **Import an existing Git repository**.
+2. Use the repository root, build command `yarn build`, and output directory `dist`. Use build system v3 and set `YARN_VERSION` to `4.19.0`; Pages reads the Node version from `.nvmrc`. Pages Git integration deploys automatically.
 3. Under **Settings → Variables and Secrets**, set `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and `OWNER_USER_ID` for the production Functions. Store the database URL and cookie secret as encrypted secrets. No values are needed in the browser build. Leave preview secrets unset unless you have a separate Neon branch for testing.
 4. In **Neon → Auth → Configuration → Domains**, add the exact production origin (for example, `https://jomrers-pc.pages.dev`), then deploy and sign in with the owner account.
 
