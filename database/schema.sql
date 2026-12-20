@@ -23,3 +23,14 @@ ALTER TABLE sales
   ADD COLUMN IF NOT EXISTS specifications text,
   ADD COLUMN IF NOT EXISTS purchased_on date CHECK (purchased_on <= sold_on),
   ADD COLUMN IF NOT EXISTS other_cost_note text NOT NULL DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id uuid PRIMARY KEY,
+  owner_id text NOT NULL,
+  spent_on date NOT NULL,
+  category text NOT NULL,
+  amount integer NOT NULL CHECK (amount BETWEEN 1 AND 99999999),
+  note text NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS expenses_owner_date_idx ON expenses (owner_id, spent_on DESC, id DESC);

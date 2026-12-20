@@ -1,6 +1,6 @@
-import { isDeepStrictEqual } from "node:util"
 import { saleInputSchema } from "../../../shared/sale-input"
-import { json, problem, type ApiHandler } from "../../../server/http"
+import { json, problem, readJsonBody, type ApiHandler } from "../../../server/http"
+import { matchesSavedSale } from "../../../server/sale-request"
 import { salesRepository } from "../../../server/sales"
 
 export const onRequestGet: ApiHandler = async ({ request, env, data }) => {
@@ -14,24 +14,15 @@ export const onRequestGet: ApiHandler = async ({ request, env, data }) => {
 }
 
 export const onRequestPost: ApiHandler = async ({ request, env, data }) => {
-  const body = await request.text()
-  if (body.length > 16_384) return problem("The sale contains too much information.", 413)
+  const body = await readJsonBody(request, 40_000)
+  if ("response" in body) return body.response
 
-  const parsed = saleInputSchema.safeParse(parseJson(body))
+  const parsed = saleInputSchema.safeParse(body.value)
   if (!parsed.success) return problem("Check the sale details and amounts and try again.", 400)
 
   const saved = await salesRepository(env.DATABASE_URL, data.ownerId).create(parsed.data)
-  const storedInput = saved && saleInputSchema.safeParse({ ...saved.invoice, ...saved.purchase, category: saved.category })
-  if (!storedInput?.success || !isDeepStrictEqual(storedInput.data, parsed.data)) {
+  if (!saved || !matchesSavedSale(saved, parsed.data)) {
     return problem("This sale was already saved with different details. Check Sales History before starting a new sale.", 409)
   }
   return json({ id: parsed.data.id }, 201)
-}
-
-function parseJson(body: string): unknown {
-  try {
-    return JSON.parse(body)
-  } catch {
-    return null
-  }
 }

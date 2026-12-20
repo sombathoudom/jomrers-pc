@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from "react"
-import { ListFilter } from "lucide-react"
+import { ListFilter, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { parseSalesPeriod, salesDateRange, type SalesPeriod } from "../../../shared/sales-period"
 
-export function SalesPeriodFilter({ period, onApply }: {
+export function SalesPeriodFilter({ period, onApply, onReset }: {
   period: SalesPeriod
   onApply: (period: SalesPeriod) => void
+  onReset: () => void
 }) {
   const { from, through } = salesDateRange(period)
   const [mode, setMode] = useState(period.mode)
@@ -32,7 +33,11 @@ export function SalesPeriodFilter({ period, onApply }: {
   }
 
   return (
-    <form aria-label="Filter sales totals" onSubmit={submit} className="rounded-xl border border-border bg-card px-4 py-4">
+    <form aria-label="Filter sales totals" onSubmit={submit} onReset={() => {
+      setMode("month")
+      setError("")
+      onReset()
+    }} className="rounded-xl border border-border bg-card px-4 py-4">
       <FieldGroup className="flex-row flex-wrap items-end gap-3">
         <Field className="w-auto min-w-32 flex-1 md:max-w-40">
           <FieldLabel htmlFor="period-mode">Filter by</FieldLabel>
@@ -61,7 +66,10 @@ export function SalesPeriodFilter({ period, onApply }: {
             </Field>
           </>
         )}
-        <Button type="submit" variant="outline"><ListFilter data-icon="inline-start" /> Apply filter</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" variant="outline"><ListFilter data-icon="inline-start" /> Apply filter</Button>
+          <Button type="reset" variant="ghost"><RotateCcw data-icon="inline-start" /> Reset</Button>
+        </div>
       </FieldGroup>
       {error ? <p role="alert" className="mt-2 text-sm text-destructive">{error}</p> : null}
     </form>

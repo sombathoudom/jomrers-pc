@@ -4,9 +4,9 @@ import { problem, type ApiHandler } from "../../server/http"
 
 const requiredBindings = ["DATABASE_URL", "NEON_AUTH_BASE_URL", "OWNER_USER_ID", "NEON_AUTH_COOKIE_SECRET"] as const
 const databaseSetupErrors: Readonly<Record<string, string>> = {
-  "42P01": "The sales table is missing. Run database/schema.sql in the Neon branch and database used by DATABASE_URL.",
-  "42703": "The sales table needs an update. Run database/schema.sql in the Neon branch and database used by DATABASE_URL.",
-  "42501": "The database role cannot access the sales table. Check the role selected in Neon Connect.",
+  "42P01": "A required table is missing. Run database/schema.sql in the Neon branch and database used by DATABASE_URL.",
+  "42703": "The database schema needs an update. Run database/schema.sql in the Neon branch and database used by DATABASE_URL.",
+  "42501": "The database role cannot access the requested table. Check the role selected in Neon Connect.",
   "28P01": "Neon rejected the database credentials. Copy a fresh connection string into the Cloudflare DATABASE_URL runtime secret.",
   "3D000": "The database in DATABASE_URL was not found. Check the branch and database selected in Neon Connect.",
 }
@@ -22,7 +22,7 @@ export const onRequest: ApiHandler = async (context) => {
   }
 
   const url = new URL(request.url)
-  if (request.method === "POST" && request.headers.get("Origin") !== url.origin) {
+  if (request.method !== "GET" && request.method !== "HEAD" && request.headers.get("Origin") !== url.origin) {
     return problem("This request must come from the Jomrers PC app.", 403)
   }
 

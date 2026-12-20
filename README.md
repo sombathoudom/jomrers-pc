@@ -1,6 +1,8 @@
 # Jomrers PC
 
-A private, single-owner sales and invoice app. Record sales for PCs, laptops, monitors, and other items, track gross profit, and print to PDF or download a PNG with the Jomrers PC logo. Amounts use USD. The dashboard defaults to the current month and can total sales by month or by an inclusive sale-date range.
+A private, single-owner sales and invoice app. Record and edit sales for PCs, laptops, monitors, and other items, track gross profit, and print to PDF or download a PNG with the Jomrers PC logo. Amounts use USD. The dashboard defaults to the current month and filters totals and recent sales by month or by an inclusive sale-date range.
+
+Use **Expenses** to record, edit, or delete business spending by date and category. The Overview shows **Net profit** as gross profit minus expenses dated within the selected period. This does not change the gross profit of an individual sale.
 
 React, Vite, Tailwind CSS, and shadcn/ui run the frontend. Cloudflare Pages Functions handle authentication and sales requests; Neon provides Postgres and managed Better Auth. Both services have free plans.
 
@@ -52,7 +54,7 @@ For frontend hot reload, leave `yarn preview` running, run `yarn dev` in a secon
 
 ## 3. Deploy
 
-If you already have a deployed app, rerun [`database/schema.sql`](database/schema.sql) in the Neon database referenced by `DATABASE_URL` before deploying the categorized sale form. It adds the new fields and preserves existing sales and invoices.
+If you already have a deployed app, rerun [`database/schema.sql`](database/schema.sql) in the Neon database referenced by `DATABASE_URL` before deploying. It adds missing fields and the expenses table while preserving existing records.
 
 ### Cloudflare Workers
 

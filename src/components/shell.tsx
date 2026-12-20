@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut, Plus, ReceiptText } from "lucide-react"
+import { LayoutDashboard, LogOut, Plus, ReceiptText, Wallet } from "lucide-react"
 import { Link, NavLink, Outlet } from "react-router"
 import { Brand } from "@/components/brand"
 import { Button } from "@/components/ui/button"
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 const links = [
   { path: "/", label: "Overview", icon: LayoutDashboard },
   { path: "/sales", label: "Sales history", icon: ReceiptText },
+  { path: "/expenses", label: "Expenses", icon: Wallet },
 ]
 
 type ShellProps = { signOut: () => void; signingOut: boolean; error: string }

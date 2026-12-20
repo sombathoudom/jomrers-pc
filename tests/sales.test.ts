@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { saleInputSchema } from "../shared/sale-input.ts"
+import { saleEditSchema, saleInputSchema } from "../shared/sale-input.ts"
 import { parseSalesPeriod, salesDateRange, salesPeriodParams } from "../shared/sales-period.ts"
-import { calculateProfit, formatInvoiceNumber, parseMoney } from "../shared/sales.ts"
+import { calculateProfit, formatInvoiceNumber, MAX_OTHER_COST, parseMoney } from "../shared/sales.ts"
 
 test("handles exact USD cents and rejects extra decimal places", () => {
   assert.equal(parseMoney("750.01"), 75_001)
@@ -11,6 +11,7 @@ test("handles exact USD cents and rejects extra decimal places", () => {
   assert.ok(Number.isNaN(parseMoney("1.005")))
   assert.ok(Number.isNaN(parseMoney("1e3")))
   assert.ok(Number.isNaN(parseMoney("1000000")))
+  assert.equal(parseMoney("1999999.98", MAX_OTHER_COST), MAX_OTHER_COST)
 })
 
 test("gross profit subtracts the buy price and other cost", () => {
@@ -47,6 +48,13 @@ test("requires a known category, a purchase date on or before the sale, and a no
   assert.equal(saleInputSchema.safeParse({ ...sale, purchasedOn: "2026-12-21" }).success, false)
   assert.equal(saleInputSchema.safeParse({ ...sale, otherCost: 500 }).success, false)
   assert.equal(saleInputSchema.safeParse({ ...sale, category: "Laptop", otherCost: 500, otherCostNote: "Delivery" }).success, true)
+})
+
+test("editing older sales can preserve unknown purchase details and combined direct costs", () => {
+  const legacy = { ...sale, category: null, purchasedOn: null, specifications: "", otherCost: MAX_OTHER_COST }
+  assert.equal(saleEditSchema.safeParse(legacy).success, true)
+  assert.equal(saleInputSchema.safeParse(legacy).success, false)
+  assert.equal(saleEditSchema.safeParse({ ...legacy, purchasedOn: "2026-12-21" }).success, false)
 })
 
 test("reporting months include the first and last day, including leap day", () => {

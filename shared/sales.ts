@@ -2,8 +2,10 @@ import type { SaleInput } from "./sale-input.ts"
 
 export const PAGE_SIZE = 10
 export const MAX_AMOUNT = 99_999_999
+// Older sales could have both labor and fees at the per-field limit.
+export const MAX_OTHER_COST = MAX_AMOUNT * 2
 export const SALE_CATEGORIES = ["PC", "Laptop", "Monitor", "Accessories", "Other"] as const
-export const MAX_SPECIFICATIONS_LENGTH = 4_000
+export const MAX_SPECIFICATIONS_LENGTH = 5_000
 
 export type SaleSummary = Pick<SaleInput, "id" | "soldOn" | "customer" | "price"> & {
   item: string
@@ -15,6 +17,7 @@ export type InvoiceDetails = Pick<SaleInput, "id" | "soldOn" | "customer" | "con
   & Pick<SaleSummary, "invoiceNumber" | "item">
 
 export type SaleDetails = {
+  revision: string
   invoice: InvoiceDetails
   category: SaleInput["category"] | null
   purchase: Pick<SaleInput, "buyPrice" | "otherCost" | "otherCostNote"> & { purchasedOn: string | null }
@@ -26,17 +29,18 @@ export type SalesPage = {
 }
 
 export type DashboardData = SalesPage & {
-  totals: { revenue: number; profit: number; count: number }
+  totals: { revenue: number; profit: number; count: number; expenses: number; netProfit: number }
 }
 
 export function calculateProfit(sale: Pick<SaleInput, "price" | "buyPrice" | "otherCost">) {
   return sale.price - sale.buyPrice - sale.otherCost
 }
 
-export function parseMoney(value: string) {
-  const match = /^(\d{1,6})(?:\.(\d{0,2}))?$/.exec(value.trim())
+export function parseMoney(value: string, maxAmount = MAX_AMOUNT) {
+  const match = /^(\d{1,7})(?:\.(\d{0,2}))?$/.exec(value.trim())
   if (!match) return Number.NaN
-  return Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"))
+  const cents = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"))
+  return cents <= maxAmount ? cents : Number.NaN
 }
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })

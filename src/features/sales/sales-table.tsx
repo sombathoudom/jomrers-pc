@@ -1,4 +1,4 @@
-import { ArrowUpRight, Plus, ReceiptText } from "lucide-react"
+import { ArrowUpRight, Pencil, Plus, ReceiptText } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,17 +8,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils"
 import { formatInvoiceNumber, formatMoney, formatSaleDate, type SaleSummary } from "../../../shared/sales"
 
-export function SalesTable({ sales, title, action, headerAction }: {
+export function SalesTable({ sales, title, action, headerAction, filtered = false }: {
   sales?: SaleSummary[]
   title: string
   action?: React.ReactNode
   headerAction?: React.ReactNode
+  filtered?: boolean
 }) {
   return (
     <Card aria-busy={!sales} className="gap-4">
       <CardHeader className="px-4 sm:px-6">
         <CardTitle><h2 className="text-lg tracking-tight">{title}</h2></CardTitle>
-        <CardDescription>Open a sale to view and download its invoice.</CardDescription>
+        <CardDescription>{filtered ? "Sales recorded for the selected period." : "Open a sale to edit it or download its invoice."}</CardDescription>
         {headerAction ? <CardAction>{headerAction}</CardAction> : null}
       </CardHeader>
       <CardContent className="px-4 sm:px-6">
@@ -30,8 +31,8 @@ export function SalesTable({ sales, title, action, headerAction }: {
           <Empty className="gap-4 rounded-xl border border-dashed border-border bg-background/40 px-4 py-7 md:p-8">
             <EmptyHeader>
               <EmptyMedia variant="icon"><ReceiptText /></EmptyMedia>
-              <EmptyTitle>No sales yet</EmptyTitle>
-              <EmptyDescription>Record your first sale to create an invoice.</EmptyDescription>
+              <EmptyTitle>{filtered ? "No sales in this period" : "No sales yet"}</EmptyTitle>
+              <EmptyDescription>{filtered ? "Choose a different period or open all sales." : "Record your first sale to create an invoice."}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button asChild size="sm" variant="outline">
@@ -48,6 +49,7 @@ export function SalesTable({ sales, title, action, headerAction }: {
                 <TableHead>Date</TableHead>
                 <TableHead className="text-right">Sale</TableHead>
                 <TableHead className="text-right">Profit</TableHead>
+                <TableHead><span className="sr-only">Edit</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -64,6 +66,11 @@ export function SalesTable({ sales, title, action, headerAction }: {
                   <TableCell className="text-right tabular-nums">{formatMoney(sale.price)}</TableCell>
                   <TableCell className={cn("text-right font-semibold tabular-nums", sale.profit < 0 ? "text-destructive" : "text-primary")}>
                     {formatMoney(sale.profit)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button asChild variant="ghost" size="sm">
+                      <Link to={`/sales/${sale.id}/edit`} aria-label={`Edit sale ${formatInvoiceNumber(sale.invoiceNumber)}`}><Pencil data-icon="inline-start" /> Edit</Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

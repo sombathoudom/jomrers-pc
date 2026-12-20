@@ -11,7 +11,9 @@ import { Dashboard } from "@/features/sales/dashboard"
 import { api, errorMessage } from "@/lib/api"
 
 const History = lazy(() => import("@/features/sales/history").then((module) => ({ default: module.History })))
-const NewSale = lazy(() => import("@/features/sales/new-sale").then((module) => ({ default: module.NewSale })))
+const NewSale = lazy(() => import("@/features/sales/sale-editor").then((module) => ({ default: module.NewSale })))
+const EditSale = lazy(() => import("@/features/sales/sale-editor").then((module) => ({ default: module.EditSale })))
+const Expenses = lazy(() => import("@/features/expenses/expenses").then((module) => ({ default: module.Expenses })))
 const InvoicePage = lazy(() => import("@/features/invoices/invoice-page").then((module) => ({ default: module.InvoicePage })))
 
 function PageSkeleton() {
@@ -80,6 +82,8 @@ export function App() {
           <Route index element={<Dashboard />} />
           <Route path="sales" element={<History />} />
           <Route path="sales/new" element={<NewSale />} />
+          <Route path="sales/:id/edit" element={<EditSale />} />
+          <Route path="expenses" element={<Expenses />} />
           <Route path="invoices/:id" element={<InvoicePage />} />
           <Route path="*" element={
             <PageHeading eyebrow="404" title="Page not found" description="This page doesn’t exist." action={<Button asChild><Link to="/">Back to overview</Link></Button>} />

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
-import { Download, Printer } from "lucide-react"
-import { useParams } from "react-router"
+import { Download, Pencil, Printer } from "lucide-react"
+import { Link, useParams } from "react-router"
 import { ErrorNotice } from "@/components/feedback"
 import { PageHeading } from "@/components/page-heading"
 import { Button } from "@/components/ui/button"
@@ -51,6 +51,7 @@ export function InvoicePage() {
         description="Preview the invoice before printing or sharing a copy."
         action={sale ? (
           <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline"><Link to={`/sales/${sale.invoice.id}/edit`}><Pencil data-icon="inline-start" /> Edit sale</Link></Button>
             <Button variant="outline" onClick={() => window.print()}><Printer data-icon="inline-start" /> Print / Save PDF</Button>
             <Button disabled={exporting} onClick={downloadPng}>
               {exporting ? <Spinner data-icon="inline-start" /> : <Download data-icon="inline-start" />}
