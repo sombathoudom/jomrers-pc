@@ -12,28 +12,38 @@ test("handles exact USD cents and rejects extra decimal places", () => {
   assert.ok(Number.isNaN(parseMoney("1000000")))
 })
 
-test("gross profit includes parts, labor, and direct fees", () => {
-  assert.equal(calculateProfit({ price: 75_001, partsCost: 55_000, laborCost: 4_500, fees: 501 }), 15_000)
-  assert.equal(calculateProfit({ price: 40_000, partsCost: 45_000, laborCost: 1_000, fees: 0 }), -6_000)
+test("gross profit subtracts the buy price and other cost", () => {
+  assert.equal(calculateProfit({ price: 75_001, buyPrice: 55_000, otherCost: 5_001 }), 15_000)
+  assert.equal(calculateProfit({ price: 40_000, buyPrice: 45_000, otherCost: 1_000 }), -6_000)
   assert.equal(formatInvoiceNumber("12"), "JPC-00012")
 })
 
-test("sale validation rejects fractional cents, blank names, and invalid calendar dates", () => {
-  const sale = {
-    id: "c04521a0-ec4a-40a2-a82a-a9063e092290",
-    customer: "  Test customer  ",
-    contact: "",
-    pcName: "Custom PC",
-    specs: [],
-    soldOn: "2026-12-20",
-    notes: "",
-    price: 75_000,
-    partsCost: 60_000,
-    laborCost: 0,
-    fees: 0,
-  }
+const sale = {
+  id: "c04521a0-ec4a-40a2-a82a-a9063e092290",
+  customer: "  Test customer  ",
+  contact: "",
+  category: "PC",
+  specifications: "🔹 CPU: Intel Core i5-14400F\n🔹 RAM: 16GB DDR4",
+  purchasedOn: "2026-12-18",
+  soldOn: "2026-12-20",
+  notes: "",
+  price: 75_000,
+  buyPrice: 60_000,
+  otherCost: 0,
+  otherCostNote: "",
+}
+
+test("sale validation preserves multiline specifications and rejects malformed fields", () => {
   assert.equal(saleInputSchema.parse(sale).customer, "Test customer")
+  assert.equal(saleInputSchema.parse(sale).specifications, sale.specifications)
   assert.equal(saleInputSchema.safeParse({ ...sale, price: 0.5 }).success, false)
   assert.equal(saleInputSchema.safeParse({ ...sale, customer: " " }).success, false)
   assert.equal(saleInputSchema.safeParse({ ...sale, soldOn: "2026-02-30" }).success, false)
+})
+
+test("requires a known category, a purchase date on or before the sale, and a note for an extra cost", () => {
+  assert.equal(saleInputSchema.safeParse({ ...sale, category: "invalid" }).success, false)
+  assert.equal(saleInputSchema.safeParse({ ...sale, purchasedOn: "2026-12-21" }).success, false)
+  assert.equal(saleInputSchema.safeParse({ ...sale, otherCost: 500 }).success, false)
+  assert.equal(saleInputSchema.safeParse({ ...sale, category: "Laptop", otherCost: 500, otherCostNote: "Delivery" }).success, true)
 })

@@ -16,3 +16,10 @@ CREATE TABLE IF NOT EXISTS sales (
 
 CREATE INDEX IF NOT EXISTS sales_owner_invoice_idx ON sales (owner_id, invoice_number DESC);
 CREATE INDEX IF NOT EXISTS sales_owner_date_idx ON sales (owner_id, sold_on);
+
+-- Existing invoices keep their original name, specifications, and costs.
+ALTER TABLE sales
+  ADD COLUMN IF NOT EXISTS category text,
+  ADD COLUMN IF NOT EXISTS specifications text,
+  ADD COLUMN IF NOT EXISTS purchased_on date CHECK (purchased_on <= sold_on),
+  ADD COLUMN IF NOT EXISTS other_cost_note text NOT NULL DEFAULT '';

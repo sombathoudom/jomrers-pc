@@ -2,6 +2,7 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--foreground);
@@ -23,6 +24,7 @@
 :root {
   color-scheme: dark;
   --background: #101311;
+  --sidebar: #141814;
   --foreground: #f2f4ee;
   --card: #191d19;
   --primary: #c5f66a;
@@ -45,6 +47,22 @@
   color-scheme: light;
   color: #181c16;
   background: #fff;
+}
+
+.overview-banner {
+  background: radial-gradient(ellipse at top right, #314421 0%, transparent 65%), var(--card);
+}
+
+.overview-banner::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, #c5f66a14 1px, transparent 1px),
+    linear-gradient(to bottom, #c5f66a14 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(100deg, transparent 45%, #000);
+  content: "";
 }
 
 @page {

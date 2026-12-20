@@ -1,6 +1,6 @@
 # Jomrers PC
 
-A private, single-owner sales and invoice app. Record a PC sale, track gross profit, and print to PDF or download a PNG with the Jomrers PC logo. The first version uses USD. The dashboard totals use the sale date and the current month on your device.
+A private, single-owner sales and invoice app. Record sales for PCs, laptops, monitors, and other items, track gross profit, and print to PDF or download a PNG with the Jomrers PC logo. Amounts use USD. The dashboard totals use the sale date and the current month on your device.
 
 React, Vite, Tailwind CSS, and shadcn/ui run the frontend. Cloudflare Pages Functions handle authentication and sales requests; Neon provides Postgres and managed Better Auth. Both services have free plans.
 
@@ -29,28 +29,30 @@ React, Vite, Tailwind CSS, and shadcn/ui run the frontend. Cloudflare Pages Func
    ```
 
    If email verification is enabled, complete it before signing in. You can also look up the ID in **Auth → Users** or in the `neon_auth.user` table. Disable email/password sign-up after setup if available in your Auth configuration. The app itself provides no signup route and only grants access to the configured owner ID.
-4. Copy `.env.example` to `.dev.vars` and fill in the Postgres connection string, Auth Base URL, and owner ID. For `NEON_AUTH_COOKIE_SECRET`, generate a random value with:
+4. In PowerShell, run `Copy-Item .env.example .dev.vars` if you don't already have a `.dev.vars` file. Fill in the Postgres connection string, Auth Base URL, and owner ID. For `NEON_AUTH_COOKIE_SECRET`, generate a random value with:
 
    ```bash
    node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
    ```
 
-   Keep `.dev.vars` local. Use a separate generated cookie secret for production.
+   Keep `.dev.vars` local. Use a separate generated cookie secret for production. To test creating sales without changing live records, use the connection string and Auth settings from a separate Neon branch.
 
 ## 2. Run locally
 
 Use Node.js **26.15.1** (`.nvmrc`) and Yarn **4.19.0** (`package.json`). With NVM for Windows, select Node with `nvm install 26.15.1` and `nvm use 26.15.1`. To make Yarn available, run `npm install --global corepack` followed by `corepack enable` if needed. You can also run `npx --yes --package=@yarnpkg/cli-dist@4.19.0 yarn <command>` without installing Yarn globally.
 
-```bash
+```powershell
 yarn install --immutable
-yarn test
-yarn build
 yarn preview
 ```
 
-Open `http://localhost:8788`. For frontend hot reload, leave `yarn preview` running and run `yarn dev` in a second terminal, then open `http://localhost:5173`. Vite forwards `/api` requests to the local Pages Functions.
+Open `http://localhost:8788` and sign in with the owner account for the Neon branch in `.dev.vars`. Wrangler builds the frontend and runs the Worker locally. Leave **localhost access** enabled in Neon Auth for this branch.
+
+For frontend hot reload, leave `yarn preview` running, run `yarn dev` in a second terminal, and open `http://localhost:5173`. Vite forwards `/api` requests to the local Worker. Run `yarn test` to check the sales calculations.
 
 ## 3. Deploy
+
+If you already have a deployed app, rerun [`database/schema.sql`](database/schema.sql) in the Neon database referenced by `DATABASE_URL` before deploying the categorized sale form. It adds the new fields and preserves existing sales and invoices.
 
 ### Cloudflare Workers
 

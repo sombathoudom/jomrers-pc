@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "wrangler pages dev dist",
+    "preview": "wrangler dev --config wrangler.worker.jsonc --port 8788",
     "test": "node --test tests/*.test.ts",
     "check": "tsc --noEmit"
   },

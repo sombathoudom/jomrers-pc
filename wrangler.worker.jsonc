@@ -4,6 +4,7 @@
   "main": ".wrangler/worker/index.js",
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
   "build": {
     "command": "yarn build && yarn wrangler pages functions build --outdir .wrangler/worker --compatibility-date 2026-12-17 --compatibility-flag nodejs_compat"
   },

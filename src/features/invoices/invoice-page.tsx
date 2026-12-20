@@ -7,17 +7,18 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { useResource } from "@/hooks/use-resource"
-import { formatInvoiceNumber, type InvoiceDetails } from "../../../shared/sales"
+import { formatInvoiceNumber, type SaleDetails } from "../../../shared/sales"
 import { InvoicePaper } from "./invoice-paper"
+import { PurchaseDetails } from "./purchase-details"
 
 export function InvoicePage() {
   const { id } = useParams()
-  const { value, retry } = useResource<InvoiceDetails>(`/sales/${encodeURIComponent(id ?? "")}`)
+  const { value, retry } = useResource<SaleDetails>(`/sales/${encodeURIComponent(id ?? "")}`)
   const paper = useRef<HTMLElement>(null)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState("")
   const sale = value?.data
-  const invoiceNumber = sale ? formatInvoiceNumber(sale.invoiceNumber) : null
+  const invoiceNumber = sale ? formatInvoiceNumber(sale.invoice.invoiceNumber) : null
 
   async function downloadPng() {
     if (!paper.current || !invoiceNumber || exporting) return
@@ -65,7 +66,12 @@ export function InvoicePage() {
           <Skeleton className="mx-auto h-[28rem] w-full max-w-3xl" />
         </div>
       ) : null}
-      {sale ? <InvoicePaper sale={sale} paperRef={paper} /> : null}
+      {sale ? (
+        <>
+          <InvoicePaper sale={sale.invoice} paperRef={paper} />
+          <PurchaseDetails purchase={sale.purchase} price={sale.invoice.price} />
+        </>
+      ) : null}
     </>
   )
 }

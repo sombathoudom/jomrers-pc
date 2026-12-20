@@ -2,14 +2,23 @@ import type { SaleInput } from "./sale-input.ts"
 
 export const PAGE_SIZE = 10
 export const MAX_AMOUNT = 99_999_999
+export const SALE_CATEGORIES = ["PC", "Laptop", "Monitor", "Accessories", "Other"] as const
+export const MAX_SPECIFICATIONS_LENGTH = 4_000
 
-export type SaleSummary = Pick<SaleInput, "id" | "soldOn" | "customer" | "pcName" | "price"> & {
+export type SaleSummary = Pick<SaleInput, "id" | "soldOn" | "customer" | "price"> & {
+  item: string
   invoiceNumber: string
   profit: number
 }
 
-export type SavedSale = SaleInput & Pick<SaleSummary, "invoiceNumber">
-export type InvoiceDetails = Omit<SavedSale, "partsCost" | "laborCost" | "fees">
+export type InvoiceDetails = Pick<SaleInput, "id" | "soldOn" | "customer" | "contact" | "price" | "specifications" | "notes">
+  & Pick<SaleSummary, "invoiceNumber" | "item">
+
+export type SaleDetails = {
+  invoice: InvoiceDetails
+  category: SaleInput["category"] | null
+  purchase: Pick<SaleInput, "buyPrice" | "otherCost" | "otherCostNote"> & { purchasedOn: string | null }
+}
 
 export type SalesPage = {
   sales: SaleSummary[]
@@ -20,8 +29,8 @@ export type DashboardData = SalesPage & {
   totals: { revenue: number; profit: number; count: number }
 }
 
-export function calculateProfit(sale: Pick<SaleInput, "price" | "partsCost" | "laborCost" | "fees">) {
-  return sale.price - sale.partsCost - sale.laborCost - sale.fees
+export function calculateProfit(sale: Pick<SaleInput, "price" | "buyPrice" | "otherCost">) {
+  return sale.price - sale.buyPrice - sale.otherCost
 }
 
 export function parseMoney(value: string) {

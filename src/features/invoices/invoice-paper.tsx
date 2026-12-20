@@ -23,21 +23,12 @@ export function InvoicePaper({ sale, paperRef }: { sale: InvoiceDetails; paperRe
         <p className="mt-1 font-semibold wrap-break-word">{sale.customer}</p>
         {sale.contact ? <p className="text-sm wrap-break-word text-[#4e5649]">{sale.contact}</p> : null}
       </section>
-      <section aria-label="PC purchase" className="border-y border-[#d8ded3] py-4">
+      <section aria-label="Item purchased" className="border-y border-[#d8ded3] py-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-          <p className="font-semibold wrap-break-word">{sale.pcName}</p>
+          <p className="font-semibold wrap-break-word">{sale.item}</p>
           <p className="font-semibold tabular-nums">{formatMoney(sale.price)}</p>
         </div>
-        {sale.specs.length ? (
-          <dl className="mt-3 grid gap-x-5 gap-y-1 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
-            {sale.specs.map(({ part, detail }, index) => (
-              <div key={index} className="flex flex-wrap gap-x-2 sm:contents">
-                <dt className="font-medium wrap-break-word text-[#4e5649]">{part}</dt>
-                <dd className="min-w-0 wrap-break-word">{detail}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        {sale.specifications ? <p className="mt-3 text-sm wrap-break-word whitespace-pre-wrap">{sale.specifications}</p> : null}
       </section>
       <div className="flex flex-wrap items-center justify-between gap-2 py-5 font-bold">
         <p>Total (USD)</p>

@@ -21,10 +21,11 @@ export const onRequestPost: ApiHandler = async ({ request, env, data }) => {
   if (!parsed.success) return problem("Check the sale details and amounts and try again.", 400)
 
   const saved = await salesRepository(env.DATABASE_URL, data.ownerId).create(parsed.data)
-  if (!saved || !isDeepStrictEqual(saleInputSchema.parse(saved), parsed.data)) {
+  const storedInput = saved && saleInputSchema.safeParse({ ...saved.invoice, ...saved.purchase, category: saved.category })
+  if (!storedInput?.success || !isDeepStrictEqual(storedInput.data, parsed.data)) {
     return problem("This sale was already saved with different details. Check Sales History before starting a new sale.", 409)
   }
-  return json(saved, 201)
+  return json({ id: parsed.data.id }, 201)
 }
 
 function parseJson(body: string): unknown {

@@ -7,7 +7,5 @@ export const onRequestGet: ApiHandler = async ({ params, env, data }) => {
   if (!id.success) return problem("Invoice not found.", 404)
 
   const sale = await salesRepository(env.DATABASE_URL, data.ownerId).find(id.data)
-  if (!sale) return problem("Invoice not found.", 404)
-  const { partsCost, laborCost, fees, ...invoice } = sale
-  return json(invoice)
+  return sale ? json(sale) : problem("Invoice not found.", 404)
 }
